@@ -1,0 +1,143 @@
+/* ============================================================
+   Các trang khác: Form, Sơ đồ bàn, Thống kê
+   ============================================================ */
+
+/* ---- Form section trong modal ---- */
+.form-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line-strong);
+}
+.form-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+.form-section-head b {
+  font-size: 13.5px;
+  color: var(--ink-700);
+}
+.form-hint {
+  font-size: 12px;
+  color: var(--ink-500);
+  padding: 8px 0;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 150px 36px;
+  gap: 9px;
+  margin-bottom: 9px;
+  align-items: center;
+}
+.form-row-3 {
+  grid-template-columns: 1fr 120px 36px;
+}
+
+.select-sm {
+  padding: 5px 8px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Sơ đồ bàn ---- */
+.floor-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 15px;
+}
+.floor-table {
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.16s;
+}
+.floor-table:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.table-available { border-color: var(--mint-300); background: linear-gradient(160deg, #fff, var(--mint-100)); }
+.table-occupied { border-color: #f5c26b; background: linear-gradient(160deg, #fff, #fdf3e2); }
+.table-reserved { border-color: var(--sky-300); background: linear-gradient(160deg, #fff, var(--sky-100)); }
+.table-dirty { border-color: #f3a0b0; background: linear-gradient(160deg, #fff, #fde8ec); }
+
+.ft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+.ft-head b {
+  font-size: 19px;
+  color: var(--pink-600);
+}
+.ft-meta {
+  display: flex;
+  gap: 11px;
+  font-size: 11.5px;
+  color: var(--ink-500);
+  align-items: center;
+}
+.ft-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ft-order {
+  margin-top: 9px;
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+.ft-order b {
+  color: var(--pink-600);
+}
+.ft-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 11px;
+  align-items: center;
+}
+.ft-actions .select {
+  flex: 1;
+}
+
+/* ---- Info box ---- */
+.info-box {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--sky-100);
+  border-radius: var(--radius);
+  color: var(--sky-500);
+  align-items: flex-start;
+}
+.info-box b {
+  color: var(--ink-900);
+  display: block;
+}
+
+/* ---- Charts helpers ---- */
+.recharts-default-legend {
+  font-size: 12px;
+}
+.recharts-tooltip-wrapper {
+  font-size: 12.5px;
+}
+
+@media (max-width: 640px) {
+  .floor-plan {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 11px;
+  }
+  .form-row,
+  .form-row-3 {
+    grid-template-columns: 1fr 1fr 34px;
+  }
+}
