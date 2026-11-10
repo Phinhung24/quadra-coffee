@@ -42,6 +42,8 @@ export default function POSPage() {
   const [tableOpen, setTableOpen] = useState(false);
   const [customerOpen, setCustomerOpen] = useState(false);
   const [bill, setBill] = useState(null);
+  const [qrData, setQrData] = useState('');
+  const [qrError, setQrError] = useState('');
 
   // ===== Load dữ liệu =====
   const loadProducts = async () => {
@@ -130,7 +132,24 @@ export default function POSPage() {
     }
     setAmountPaid(String(cart.total()));
     setPayMethod('cash');
+    setQrData('');
+    setQrError('');
     setPayOpen(true);
+  };
+
+  /** Sinh mã QR VietQR theo số tiền hiện tại */
+  const fetchQR = async () => {
+    setQrError('');
+    setQrData('');
+    try {
+      const res = await settingsApi.generateQR({
+        amount: cart.total(),
+        addInfo: `QUADRA ${cart.orderType === 'dine-in' ? cart.table?.name || '' : cart.customer?.name || ''}`.trim(),
+      });
+      setQrData(res.data?.qrDataUrl || '');
+    } catch (err) {
+      setQrError(err.message);
+    }
   };
 
   const handlePay = async () => {
@@ -476,7 +495,10 @@ export default function POSPage() {
                       <button
                         key={p.key}
                         className={`chip ${payMethod === p.key ? 'active' : ''}`}
-                        onClick={() => setPayMethod(p.key)}
+                        onClick={() => {
+                          setPayMethod(p.key);
+                          if (p.key === 'vietqr') fetchQR();
+                        }}
                       >
                         <Icon size={14} /> {p.label}
                       </button>
@@ -485,14 +507,30 @@ export default function POSPage() {
                 </div>
               </div>
 
-              {payMethod === 'vietqr' && shop?.vietqr?.accountNumber && (
+              {payMethod === 'vietqr' && (
                 <div className="vietqr-box">
-                  <div className="vietqr-name">{shop.shopName}</div>
-                  <div>Số tài khoản: <b>{shop.vietqr.accountNumber}</b></div>
-                  <div>Chủ tài khoản: <b>{shop.vietqr.accountName}</b></div>
-                  <div style={{ marginTop: 6, fontSize: 11.5, color: 'var(--ink-500)' }}>
-                    Mã QR VietQR sẽ hiển thị trên máy POS của quán
-                  </div>
+                  {qrData ? (
+                    <>
+                      <div className="vietqr-img">
+                        <img src={qrData} alt="QR VietQR" />
+                      </div>
+                      <div className="vietqr-name">{shop?.shopName}</div>
+                      <div>Số tài khoản: <b>{shop?.vietqr?.accountNumber}</b></div>
+                      <div>Chủ tài khoản: <b>{shop?.vietqr?.accountName}</b></div>
+                      <div style={{ marginTop: 6, fontSize: 11.5, color: 'var(--ink-500)' }}>
+                        Số tiền: <b>{formatCurrency(cart.total())}</b>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="vietqr-name">{shop?.shopName}</div>
+                      <div>Số tài khoản: <b>{shop?.vietqr?.accountNumber || 'Chưa cấu hình'}</b></div>
+                      <div>Chủ tài khoản: <b>{shop?.vietqr?.accountName}</b></div>
+                      {qrError && (
+                        <div style={{ marginTop: 8, color: 'var(--danger)', fontSize: 12 }}>{qrError}</div>
+                      )}
+                    </>
+                  )}
                 </div>
               )}
 

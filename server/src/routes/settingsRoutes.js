@@ -8,5 +8,6 @@ router.use(protect);
 
 router.get('/', settingsController.get);
 router.put('/', authorize('admin'), settingsController.update);
+router.post('/vietqr/qr', settingsController.generateQR);
 
 module.exports = router;

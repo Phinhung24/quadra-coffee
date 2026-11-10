@@ -74,4 +74,5 @@ export const userApi = {
 export const settingsApi = {
   get: () => api.get('/settings'),
   update: (payload) => api.put('/settings', payload),
+  generateQR: (payload) => api.post('/settings/vietqr/qr', payload),
 };

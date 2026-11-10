@@ -273,12 +273,16 @@ areas.forEach((area) => {
       email: 'hello@quadra.vn',
       taxRate: 8,
       defaultDiscount: 0,
-      bank: { bankName: 'Ngân hàng TMCP Ngoại thương', accountNumber: '0123456789', accountName: 'QUADRA COFFEE' },
+      bank: {
+        bankName: 'Ngân hàng TMCP Quân đội (MB)',
+        accountNumber: '0397958694',
+        accountName: 'DANG THI PHI NHUNG',
+      },
       vietqr: {
         enabled: true,
-        bankCode: '970436',
-        accountNumber: '0123456789',
-        accountName: 'QUADRA COFFEE',
+        bankCode: '970422', // MB Bank
+        accountNumber: '0397958694',
+        accountName: 'DANG THI PHI NHUNG',
       },
     });
     console.log('✔ Cài đặt quán');

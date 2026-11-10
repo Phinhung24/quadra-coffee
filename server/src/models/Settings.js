@@ -16,7 +16,7 @@ const settingsSchema = new mongoose.Schema(
     },
     vietqr: {
       enabled: { type: Boolean, default: true },
-      bankCode: { type: String, default: '970436' }, // VietQR / NAPAS code
+      bankCode: { type: String, default: '970422' }, // MB Bank (VietQR / NAPAS code)
       accountNumber: { type: String, default: '' },
       accountName: { type: String, default: 'QUADRA COFFEE' },
     },
