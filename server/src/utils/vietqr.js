@@ -61,9 +61,22 @@ const generateQR = async ({
     const data = await res.json();
 
     if (String(data.code) === '00') {
+      const qrCode = data.data?.qrCode || '';
+      let qrDataUrl = data.data?.qrDataUrl || '';
+
+      // API đôi khi chỉ trả về chuỗi payload -> tự render ảnh QR
+      if (!qrDataUrl && qrCode) {
+        qrDataUrl = await QRCode.toDataURL(qrCode, {
+          width: 480,
+          margin: 1,
+          errorCorrectionLevel: 'M',
+          color: { dark: '#2b2b33', light: '#ffffff' },
+        });
+      }
+
       return {
-        qrCode: data.data?.qrCode || '',
-        qrDataUrl: data.data?.qrDataUrl || '',
+        qrCode,
+        qrDataUrl,
         bankInfo: data.data?.bankInfo || '',
         accountName: data.data?.accountName || payload.accountName,
         accountNo: data.data?.accountNo || account,

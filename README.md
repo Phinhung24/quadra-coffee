@@ -117,17 +117,76 @@ npm run seed
 
 Tạo: 42 món ăn · 7 danh mục · 32 nguyên liệu · 16 bàn · 3 tài khoản.
 
-### 5. Chạy
+### 5. Chạy trên VS Code
+
+**Cách nhanh nhất (1 thao tác):**
+
+Nhấn <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → gõ `Tasks: Run Task` →
+chọn **QUADRA: Chạy TẤT CẢ (Mongo + API + Web)**.
+
+Lệnh này sẽ:
+1. Kiểm tra & khởi động MongoDB (portable trong `.mongo/`) nếu chưa chạy
+2. Khởi động API Express (`http://localhost:5000`)
+3. Khởi động Vite web (`http://localhost:5173`)
+4. Tự mở trình duyệt vào trang đăng nhập
+
+> 💡 Script tương đương nếu bạn muốn chạy ngoài VS Code: **double-click `scripts\start-all.bat`**
+
+**Cách dùng Debug (F5) — có breakpoint, hot-reload, code server:**
+
+<kbd>F5</kbd> → chọn **QUADRA Coffee: Server + Client**.
+
+Cấu hình nằm ở `.vscode/launch.json`:
+- `Server (nodemon)` — chạy `server/src/index.js` qua nodemon (tự restart khi sửa code)
+- `Client (Vite)` — chạy Vite dev server
+- `QUADRA Coffee: Server + Client` — compound, chạy cả hai cùng lúc, dừng cả hai khi stop
+
+> ⚠️ Nhớ chạy MongoDB trước. Nếu chưa, dùng Task
+> **QUADRA: Chạy MongoDB** hoặc chạy `scripts\start-mongo.bat` trong Terminal.
+>
+> 💡 Với `F5`, MongoDB **đã được tự động bật** qua `preLaunchTask` trong `.vscode/launch.json`.
+
+**Chạy thủ công (3 terminal):**
 
 ```bash
-# Terminal 1 — API (http://localhost:5000)
+# Terminal 1 — MongoDB
+scripts\start-mongo.bat
+
+# Terminal 2 — API (http://localhost:5000)
 cd server && npm run dev
 
-# Terminal 2 — Web (http://localhost:5173)
+# Terminal 3 — Web (http://localhost:5173)
 cd client && npm run dev
 ```
 
 Mở trình duyệt → `http://localhost:5173`
+
+> ⚠️ **Đừng đóng Terminal** đang chạy `npm run dev` — đóng là service tắt và trình duyệt
+> báo *"Network connection is abnormal / server has lost response"*. Khi đó chạy lại
+> `scripts\start-all.bat` là xong.
+
+> 💡 `scripts/start-mongo.bat` chạy MongoDB 8.0 portable nằm trong thư mục `.mongo/`
+> (đã git-ignore). Nếu bạn dùng MongoDB cài sẵn trên máy hoặc Atlas thì bỏ qua bước này
+> và chỉnh `MONGO_URI` trong `server/.env`.
+
+### 🐞 Gặp lỗi "Network connection is abnormal"
+
+Trình duyệt báo lỗi này nghĩa là **một trong 3 tiến trình đã tắt**. Kiểm tra nhanh:
+
+```powershell
+netstat -ano | findstr "27017 5000 5173"
+```
+
+| Port | Dịch vụ | Nếu trống → chạy lại |
+|------|----------|----------------------|
+| `27017` | MongoDB | `scripts\start-mongo.bat` |
+| `5000` | API Express | `cd server; npm run dev` |
+| `5173` | Web Vite | `cd client; npm run dev` |
+
+Hoặc chạy `scripts\start-all.bat` để bật lại tất cả.
+
+> 🔁 **Mẹo:** `scripts\start-all.bat` có thể chạy lại bất cứ lúc nào — nó tự kiểm tra
+> port nào đã chạy và chỉ khởi động phần còn thiếu. Không sợ "chạy trùng".
 
 ### 🔑 Tài khoản mẫu
 

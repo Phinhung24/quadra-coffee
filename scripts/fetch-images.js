@@ -1,8 +1,4 @@
-/**
- * Script tải ảnh món ăn về client/public/images
- * Chạy: node scripts/fetch-images.js
- * Ảnh lỗi sẽ được fallback sang picsum.photos và tải lại local.
- */
+
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
