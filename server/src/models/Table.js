@@ -14,6 +14,10 @@ const tableSchema = new mongoose.Schema(
     y: { type: Number, default: 0 },
     shape: { type: String, enum: ['square', 'round'], default: 'square' },
     isActive: { type: Boolean, default: true },
+    // Thời điểm nhân viên xác nhận khách đã rời bàn
+    guestLeftAt: { type: Date, default: null },
+    // Thời điểm nhân viên xác nhận đã dọn bàn xong
+    cleanedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

@@ -6,6 +6,7 @@ const Transaction = require('../models/Transaction');
 const asyncHandler = require('../middleware/asyncHandler');
 const { ApiError } = require('../middleware/errorHandler');
 const { matches } = require('../utils/text');
+const { computeTableStatus } = require('../utils/tableStatus');
 
 /** Tính tổng tiền đơn hàng */
 const calcTotal = (items, discount, discountType, shippingFee) => {
@@ -57,6 +58,42 @@ const restoreStock = async (items) => {
   }
 };
 
+/**
+ * Cập nhật trạng thái bàn sau khi đơn thay đổi (tạo / thanh toán / huỷ).
+ *
+ * Quy ước:
+ * - Có đơn chờ thanh toán            -> 'occupied' (Có khách)
+ * - Đơn đã thanh toán, khách chưa rời -> 'occupied' (Có khách)
+ * - Khách đã rời bàn, chưa dọn        -> 'dirty'    (Cần dọn)
+ * - Đã dọn xong                       -> 'available'(Trống)
+ *
+ * Lưu ý: việc khách rời bàn được nhân viên xác nhận thủ công
+ * (đổi trạng thái bàn sang 'Cần dọn'), thanh toán KHÔNG tự dọn bàn.
+ */
+const syncTableStatus = async (tableId) => {
+  if (!tableId) return;
+  const table = await Table.findById(tableId);
+  if (!table) return;
+
+  const hasPending = await Order.exists({
+    table: table._id,
+    type: 'dine-in',
+    status: 'pending',
+  });
+  const lastPaid = await Order.findOne({ table: table._id, type: 'dine-in', status: 'paid' })
+    .sort({ paidAt: -1 })
+    .select('paidAt')
+    .lean();
+
+  table.status = computeTableStatus({
+    hasPendingOrder: Boolean(hasPending),
+    lastPaidAt: lastPaid?.paidAt || null,
+    guestLeftAt: table.guestLeftAt,
+    cleanedAt: table.cleanedAt,
+  });
+
+  await table.save();
+};
 /** GET /api/orders?status=&type=&from=&to=&search= */
 exports.listOrders = asyncHandler(async (req, res) => {
   const { status, type, from, to, search, limit } = req.query;
@@ -147,6 +184,8 @@ exports.createOrder = asyncHandler(async (req, res) => {
     tableDoc = await Table.findById(table);
     if (!tableDoc) throw new ApiError(404, 'Không tìm thấy bàn');
     tableDoc.status = 'occupied';
+    tableDoc.guestLeftAt = null; // khách mới ngồi vào -> chưa rời bàn
+    tableDoc.cleanedAt = null;
     await tableDoc.save();
   }
 
@@ -246,8 +285,10 @@ exports.payOrder = asyncHandler(async (req, res) => {
   order.change = Math.max(0, paid - order.total);
   await order.save();
 
-  if (order.table) {
-    await Table.findByIdAndUpdate(order.table, { status: 'available' });
+  if (order.table && order.type === 'dine-in') {
+    // Thanh toán xong KHÔNG tự dọn bàn - bàn vẫn là 'Có khách' cho tới khi
+    // nhân viên xác nhận khách đã rời bàn (đổi trạng thái sang 'Cần dọn')
+    await syncTableStatus(order.table);
   }
 
   await Transaction.create({
@@ -273,7 +314,8 @@ exports.cancelOrder = asyncHandler(async (req, res) => {
   order.status = 'cancelled';
   await order.save();
   if (order.table) {
-    await Table.findByIdAndUpdate(order.table, { status: 'available' });
+    // Đơn bị huỷ -> bàn trở lại trạng thái Trống (nếu không còn đơn khác ở bàn)
+    await syncTableStatus(order.table);
   }
   res.status(200).json({ success: true, message: 'Đã huỷ đơn', data: order });
 });
@@ -298,8 +340,8 @@ exports.moveTable = asyncHandler(async (req, res) => {
         _id: { $ne: order._id },
       });
       if (otherOrders === 0) {
-        oldTable.status = 'available';
-        await oldTable.save();
+        // Bàn cũ không còn đơn nào -> trở lại 'Cần dọn' nếu đơn đã thanh toán, ngược lại 'Trống'
+        await syncTableStatus(oldTable._id);
       }
     }
   }
@@ -343,7 +385,13 @@ exports.mergeOrders = asyncHandler(async (req, res) => {
   }
   await main.save();
 
+  // Huỷ các đơn bị gộp, đồng thời cập nhật lại trạng thái các bàn bị bỏ trống
+  const mergedTableIds = [...new Set(others.map((o) => o.table).filter(Boolean).map(String))];
   await Order.updateMany({ _id: { $in: others.map((o) => o._id) } }, { status: 'cancelled' });
+  for (const tid of mergedTableIds) {
+    if (String(main.table) === tid) continue; // bàn đích vẫn đang có khách
+    await syncTableStatus(tid);
+  }
 
   res.status(200).json({ success: true, message: 'Đã gộp hoá đơn', data: main });
 });

@@ -98,14 +98,21 @@
 .ft-order b {
   color: var(--pink-600);
 }
+.ft-pending {
+  color: var(--danger);
+  font-style: normal;
+  font-weight: 600;
+}
 .ft-actions {
   display: flex;
   gap: 5px;
   margin-top: 11px;
   align-items: center;
+  flex-wrap: wrap;
 }
 .ft-actions .select {
   flex: 1;
+  min-width: 96px;
 }
 
 /* ---- Info box ---- */

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Search, Plus, Pencil, Trash2, Users, Coffee } from 'lucide-react';
-import { tableApi } from '../api';
+import { Search, Plus, Pencil, Trash2, Users, Coffee, CreditCard } from 'lucide-react';
+import { tableApi, orderApi } from '../api';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency, searchList } from '../utils/text';
@@ -84,8 +84,25 @@ export default function TablesPage() {
 
   const changeStatus = async (t, status) => {
     try {
-      await tableApi.update(t._id, { status });
+      await tableApi.updateStatus(t._id, status);
       toast.success(`Đã đổi trạng thái bàn ${t.name}`);
+      load();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  /** Chốt hoá đơn đang chờ của bàn (tiền mặt) */
+  const settleOrder = async (t) => {
+    const order = t.activeOrder;
+    if (!order) return;
+    if (!window.confirm(`Chốt hoá đơn ${order.orderNo || ''} - ${formatCurrency(order.total)}?`)) return;
+    try {
+      await orderApi.pay(order._id, {
+        paymentMethod: 'cash',
+        amountPaid: order.total,
+      });
+      toast.success(`Đã chốt hoá đơn bàn ${t.name}`);
       load();
     } catch (err) {
       toast.error(err.message);
@@ -109,7 +126,7 @@ export default function TablesPage() {
             className="input"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Tìm bàn / khu vực (không dấu)..."
+            placeholder="Tìm bàn / khu vực..."
           />
         </div>
         <div className="chip-row">
@@ -160,45 +177,88 @@ export default function TablesPage() {
                 </div>
                 {t.activeOrder && (
                   <div className="ft-order">
-                    <span>{t.activeOrder.items?.length || 0} món</span>
+                    <span>
+                      {t.activeOrder.items?.length || 0} món
+                      {t.activeOrder.status === 'pending' && (
+                        <em className="ft-pending"> • chưa thanh toán</em>
+                      )}
+                    </span>
                     <b>{formatCurrency(t.activeOrder.total)}</b>
                   </div>
                 )}
-                {isAdmin && (
-                  <div className="ft-actions">
-                    <select
-                      className="select select-sm"
-                      value={t.status}
-                      onChange={(e) => changeStatus(t, e.target.value)}
-                    >
-                      {Object.entries(STATUS).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v.label}
-                        </option>
-                      ))}
-                    </select>
+                <div className="ft-actions">
+                  {t.activeOrder?.status === 'pending' && (
                     <button
-                      className="btn btn-ghost btn-sm btn-icon"
-                      onClick={() => {
-                        setForm({
-                          name: t.name,
-                          area: t.area,
-                          capacity: t.capacity,
-                          x: t.x,
-                          y: t.y,
-                          shape: t.shape,
-                        });
-                        setEditingId(t._id);
-                        setModalOpen(true);
-                      }}
+                      className="btn btn-sm"
+                      onClick={() => settleOrder(t)}
+                      title="Chốt hoá đơn đang chờ của bàn này"
                     >
-                      <Pencil size={13} />
+                      <CreditCard size={12} /> Chốt hoá đơn
                     </button>
-                    <button className="btn btn-danger btn-sm btn-icon" onClick={() => handleDelete(t)}>
-                      <Trash2 size={13} />
+                  )}
+                  {t.status === 'occupied' && (
+                    <button
+                      className="btn btn-soft btn-sm"
+                      onClick={() => changeStatus(t, 'dirty')}
+                      title="Khách đã rời bàn"
+                    >
+                      Khách rời bàn
                     </button>
-                  </div>
-                )}
+                  )}
+                  {t.status === 'dirty' && (
+                    <button
+                      className="btn btn-soft btn-sm"
+                      onClick={() => changeStatus(t, 'available')}
+                      title="Đã dọn xong"
+                    >
+                      Đã dọn xong
+                    </button>
+                  )}
+                  {t.status === 'available' && (
+                    <button
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => changeStatus(t, 'occupied')}
+                      title="Khách đang ngồi"
+                    >
+                      Có khách
+                    </button>
+                  )}
+                  {isAdmin && (
+                    <>
+                      <select
+                        className="select select-sm"
+                        value={t.status}
+                        onChange={(e) => changeStatus(t, e.target.value)}
+                      >
+                        {Object.entries(STATUS).map(([k, v]) => (
+                          <option key={k} value={k}>
+                            {v.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        className="btn btn-ghost btn-sm btn-icon"
+                        onClick={() => {
+                          setForm({
+                            name: t.name,
+                            area: t.area,
+                            capacity: t.capacity,
+                            x: t.x,
+                            y: t.y,
+                            shape: t.shape,
+                          });
+                          setEditingId(t._id);
+                          setModalOpen(true);
+                        }}
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button className="btn btn-danger btn-sm btn-icon" onClick={() => handleDelete(t)}>
+                        <Trash2 size={13} />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             );
           })}

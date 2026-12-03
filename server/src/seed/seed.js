@@ -268,8 +268,8 @@ areas.forEach((area) => {
     await Settings.create({
       shopName: 'QUADRA Coffee',
       tagline: 'Cà phê & Trà sữa chất lượng',
-      address: '123 Nguyễn Huệ, Quận 1, TP.HCM',
-      phone: '0900 000 001',
+      address: '36 Hoàng Quốc Việt, Nghĩa Đô, Hà Nội',
+      phone: '0909 000 555',
       email: 'hello@quadra.vn',
       taxRate: 8,
       defaultDiscount: 0,

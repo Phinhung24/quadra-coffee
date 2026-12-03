@@ -10,7 +10,7 @@ thực đơn, kho nguyên liệu, thống kê doanh thu và phân quyền tài k
 | Nhóm | Mô tả |
 |------|-------|
 | **Bán hàng (POS)** | Chọn món trực quan, chọn size S/M/L, topping, % đá/% đường, 3 loại phục vụ (Ăn tại bàn / Mang đi / Giao hàng), chiết khấu tiền hoặc %, thanh toán Tiền mặt / Chuyển khoản / VietQR, in hoá đơn |
-| **Sơ đồ bàn** | Trạng thái Trống / Có khách / Đã đặt / Cần dọn, chuyển bàn, gộp hoá đơn |
+| **Sơ đồ bàn** | Trạng thái Trống / Có khách / Đã đặt / Cần dọn — bàn tự chuyển sang *Có khách* khi có khách order ăn tại bàn, chuyển sang *Cần dọn* khi nhân viên xác nhận khách đã rời bàn, và *Trống* khi dọn xong |
 | **Thực đơn** | CRUD món theo 7 nhóm, quản lý size/topping, khai báo định lượng nguyên liệu, ẩn/hiện (tạm hết hàng) |
 | **Kho & Nguyên liệu** | Tự động trừ kho khi thanh toán, hoàn kho khi huỷ, nhập/xuất kho, cảnh báo dưới mức tối thiểu |
 | **Thống kê** | Doanh thu theo ngày/tháng, top món bán chạy, thu–chi & lợi nhuận ròng (biểu đồ Recharts) |
@@ -128,9 +128,17 @@ Lệnh này sẽ:
 1. Kiểm tra & khởi động MongoDB (portable trong `.mongo/`) nếu chưa chạy
 2. Khởi động API Express (`http://localhost:5000`)
 3. Khởi động Vite web (`http://localhost:5173`)
-4. Tự mở trình duyệt vào trang đăng nhập
 
 > 💡 Script tương đương nếu bạn muốn chạy ngoài VS Code: **double-click `scripts\start-all.bat`**
+
+**Các Task có sẵn** (Ctrl+Shift+P → `Tasks: Run Task`):
+
+| Task | Công dụng |
+|------|-----------|
+| `QUADRA: Chạy TẤT CẢ (Mongo + API + Web)` | Chạy cả 3 theo thứ tự (mặc định khi bấm Ctrl+Shift+B) |
+| `QUADRA: Chạy MongoDB` | Chỉ bật MongoDB — tự bỏ qua nếu đã chạy |
+| `QUADRA: Chạy API Server` | Chỉ chạy API (nodemon, tự restart khi sửa code) |
+| `QUADRA: Chạy Web (Vite)` | Chỉ chạy frontend |
 
 **Cách dùng Debug (F5) — có breakpoint, hot-reload, code server:**
 
@@ -141,10 +149,11 @@ Cấu hình nằm ở `.vscode/launch.json`:
 - `Client (Vite)` — chạy Vite dev server
 - `QUADRA Coffee: Server + Client` — compound, chạy cả hai cùng lúc, dừng cả hai khi stop
 
-> ⚠️ Nhớ chạy MongoDB trước. Nếu chưa, dùng Task
-> **QUADRA: Chạy MongoDB** hoặc chạy `scripts\start-mongo.bat` trong Terminal.
+> ⚠️ MongoDB **đã được tự động bật** qua `preLaunchTask` trong `.vscode/launch.json`,
+> nên bạn không cần mở terminal nào khác.
 >
-> 💡 Với `F5`, MongoDB **đã được tự động bật** qua `preLaunchTask` trong `.vscode/launch.json`.
+> 💡 MongoDB được khởi động bằng `scripts/start-mongo-vscode.ps1` — tiến trình chạy
+> **tách biệt**, nên đóng terminal hay dừng task cũng **không làm tắt MongoDB**.
 
 **Chạy thủ công (3 terminal):**
 
@@ -179,7 +188,7 @@ netstat -ano | findstr "27017 5000 5173"
 
 | Port | Dịch vụ | Nếu trống → chạy lại |
 |------|----------|----------------------|
-| `27017` | MongoDB | `scripts\start-mongo.bat` |
+| `27017` | MongoDB | Task **QUADRA: Chạy MongoDB** hoặc `scripts\start-mongo.bat` |
 | `5000` | API Express | `cd server; npm run dev` |
 | `5173` | Web Vite | `cd client; npm run dev` |
 
@@ -219,6 +228,7 @@ Hoặc chạy `scripts\start-all.bat` để bật lại tất cả.
 | POST | `/api/ingredients/:id/adjust` | Nhập/xuất kho | **Admin** |
 | GET | `/api/ingredients/alerts/low-stock` | Cảnh báo tồn kho thấp | Đăng nhập |
 | GET/POST/PUT/DELETE | `/api/tables[/:id]` | Bàn | Ghi: **Admin** |
+| PATCH | `/api/tables/:id/status` | Đổi trạng thái bàn (Có khách / Cần dọn / Trống) | Đăng nhập |
 | GET | `/api/stats/dashboard` | Tổng quan | Đăng nhập |
 | GET | `/api/stats/revenue?from=&to=` | Doanh thu theo ngày/tháng | Đăng nhập |
 | GET | `/api/stats/top-products` | Top món bán chạy | Đăng nhập |

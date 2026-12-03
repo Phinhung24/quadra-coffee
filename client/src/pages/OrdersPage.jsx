@@ -124,7 +124,7 @@ export default function OrdersPage() {
             className="input"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder='Tìm đơn (mã, bàn, tên khách - không dấu)...'
+            placeholder='Tìm đơn (mã, bàn, tên khách)...'
           />
         </div>
         <div className="chip-row">

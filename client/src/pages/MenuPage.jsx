@@ -202,7 +202,7 @@ export default function MenuPage() {
             className="input"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder='Tìm món (không dấu: "ca phe", "banh chuoi"...)'
+            placeholder='Tìm món...'
           />
         </div>
         <div style={{ flex: 1 }} />

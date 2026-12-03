@@ -223,7 +223,7 @@ export default function POSPage() {
               className="input"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="Tìm món (không dấu cũng ra: “ca phe”, “banh chuoi”...)"
+              placeholder="Tìm món..."
             />
           </div>
         </div>
@@ -249,7 +249,7 @@ export default function POSPage() {
         {filtered.length === 0 ? (
           <EmptyState
             title="Không tìm thấy món nào"
-            message={`Không có món khớp với "${keyword}". Thử tìm không dấu ví dụ: "ca phe", "tra sua", "banh".`}
+            message={`Không có món khớp với "${keyword}".`}
           />
         ) : (
           <div className="grid-cards">

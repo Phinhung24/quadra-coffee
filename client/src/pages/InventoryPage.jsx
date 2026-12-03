@@ -172,7 +172,7 @@ export default function InventoryPage() {
             className="input"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder='Tìm nguyên liệu (không dấu: "ca phe", "sua tuoi"...)'
+            placeholder='Tìm nguyên liệu...'
           />
         </div>
         <div className="chip-row">
